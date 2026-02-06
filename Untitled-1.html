@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Activity System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+
+    <style>
+        /* --- CSS Variables: ชุดสีแบบองค์กร จริงจัง --- */
+        :root {
+            --corp-primary: #0a2342;   /* น้ำเงินเข้มทางการ */
+            --corp-accent: #0056b3;    /* น้ำเงินสว่างสำหรับปุ่ม/Action */
+            --corp-bg: #f4f7f9;        /* พื้นหลังเทาอ่อนมาก */
+            --text-dark: #212529;      /* สีตัวอักษรหลัก */
+            --text-muted: #6c757d;     /* สีตัวอักษรรอง */
+            --border-color: #dee2e6;   /* สีเส้นขอบ */
+            --success: #198754;        /* สีเขียวสำเร็จ */
+            --danger: #dc3545;         /* สีแดงแจ้งเตือน */
+            --warning-bg: #fff3cd;     /* พื้นหลังสีเหลืองเตือน */
+            --warning-text: #664d03;   /* สีตัวอักษรเหลืองเข้ม */
+        }
+
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: var(--corp-bg);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-dark);
+        }
+
+        /* คอนเทนเนอร์หลัก */
+        .system-container {
+            background: #fff;
+            width: 100%;
+            max-width: 600px; /* ขยายความกว้างเล็กน้อยเพื่อให้ตารางไม่อึดอัด */
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+            overflow: hidden;
+            border-top: 4px solid var(--corp-primary);
+        }
+
+        /* Header */
+        .system-header {
+            background: #fff;
+            padding: 25px 30px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .system-header h1 { margin: 0; font-size: 22px; font-weight: 700; color: var(--corp-primary); }
+        .system-header p { margin: 5px 0 0; color: var(--text-muted); font-size: 14px; }
+
+        /* พื้นที่เนื้อหา */
+        .content-body {
+            padding: 30px;
+            min-height: 400px;
+        }
+
+        /* การสลับหน้า */
+        .page { display: none; }
+        .page.active { display: block; animation: fadeEffect 0.3s; }
+        @keyframes fadeEffect { from {opacity:0;} to {opacity:1;} }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            font-family: 'Prompt'; font-size: 15px; font-weight: 500;
+            cursor: pointer; transition: 0.2s;
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+        }
+        .btn-primary { background-color: var(--corp-accent); color: white; }
+        .btn-primary:hover { background-color: #004494; }
+
+        .btn-outline { background: transparent; border-color: var(--corp-primary); color: var(--corp-primary); }
+        .btn-outline:hover { background: var(--corp-bg); }
+
+        .btn-back { background: #e9ecef; color: var(--text-dark); width: auto; padding: 8px 15px; font-size: 14px; }
+        .btn-back:hover { background: #dde2e6; }
+
+        /* Action Buttons (New) */
+        .btn-sm {
+            width: auto; padding: 6px 10px; font-size: 12px; border-radius: 4px; border: none; color: white; margin: 0 2px;
+        }
+        .btn-approve { background-color: var(--success); }
+        .btn-approve:hover { background-color: #146c43; }
+        .btn-delete { background-color: var(--danger); }
+        .btn-delete:hover { background-color: #b02a37; }
+        .btn-disabled { background-color: #adb5bd; cursor: not-allowed; }
+
+        /* Form Inputs */
+        .form-group { margin-bottom: 20px; text-align: left; }
+        .form-label { display: block; margin-bottom: 8px; font-weight: 500; font-size: 14px; color: var(--corp-primary); }
+        .form-input {
+            width: 100%; padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-family: 'Prompt'; font-size: 14px;
+            box-sizing: border-box;
+            transition: 0.2s;
+        }
+        .form-input:focus {
+            outline: none; border-color: var(--corp-accent);
+            box-shadow: 0 0 0 3px rgba(0, 86, 179, 0.1);
+        }
+
+        /* Selection Cards */
+        .selection-card {
+            border: 1px solid var(--border-color);
+            background: #fff;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex; align-items: center;
+            transition: 0.2s;
+        }
+        .selection-card:hover { border-color: var(--corp-accent); background-color: #f8fbff; }
+        .card-icon-box {
+            width: 45px; height: 45px; background: var(--corp-bg); color: var(--corp-primary);
+            border-radius: 4px; display: flex; justify-content: center; align-items: center;
+            margin-right: 15px;
+        }
+
+        /* Admin & Tables */
+        .admin-toolbar {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color);
+        }
+        .data-table-container {
+            border: 1px solid var(--border-color); border-radius: 4px; overflow: hidden; margin-bottom: 25px;
+        }
+        .table-header-title {
+            background: var(--corp-bg); padding: 10px 15px;
+            font-weight: 600; color: var(--corp-primary); border-bottom: 1px solid var(--border-color);
+        }
+        .system-table {
+            width: 100%; border-collapse: collapse; font-size: 13px; text-align: left;
+        }
+        .system-table th {
+            background: #f1f3f5; color: var(--text-muted); font-weight: 600; padding: 10px 12px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        .system-table td {
+            padding: 10px 12px; border-bottom: 1px solid var(--border-color); vertical-align: middle;
+        }
+        .system-table tr:last-child td { border-bottom: none; }
+        .system-table tbody tr:nth-child(even) { background-color: #fafafa; }
+
+        /* Status Badge */
+        .badge {
+            display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 600;
+        }
+        .badge-pending { background-color: var(--warning-bg); color: var(--warning-text); }
+        .badge-approved { background-color: #d1e7dd; color: #0f5132; }
+
+        /* Toast */
+        #system-toast {
+            visibility: hidden; min-width: 280px; margin-left: -140px;
+            background-color: #323232; color: #fff; text-align: center;
+            border-radius: 4px; padding: 12px; position: fixed; z-index: 1;
+            left: 50%; bottom: 30px; font-size: 14px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+        #system-toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+        
+    </style>
+</head>
+<body>
+
+<div class="system-container">
+    <div class="system-header">
+        <h1>เทคโนโลยีคอมพิวเตอร์</h1>
+        <p>ระบบจัดการกิจกรรมนักเรียน (เทคโนโลยีคอมพิวเตอร์)</p>
+    </div>
+
+    <div class="content-body">
+        
+        <div id="p-login" class="page active">
+            <div style="text-align: center; margin: 30px 0;">
+                <span class="material-icons-outlined" style="font-size: 64px; color: var(--corp-primary);">account_balance</span>
+                <h2 style="margin: 15px 0 5px; color: var(--corp-primary);">เข้าสู่ระบบ</h2>
+                <p style="color: var(--text-muted); font-size: 14px; margin: 0;">กรุณาเลือกประเภทผู้ใช้งาน</p>
+            </div>
+
+            <button class="btn btn-primary" style="margin-bottom: 15px;" onclick="nav('p-select')">
+                <span class="material-icons-outlined">person</span> นักเรียน (Student)
+            </button>
+            <button class="btn btn-outline" onclick="adminAuth()">
+                <span class="material-icons-outlined">admin_panel_settings</span> ผู้ดูแลระบบ (Administrator)
+            </button>
+        </div>
+
+        <div id="p-select" class="page">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="margin:0; color: var(--corp-primary);">รายการกิจกรรม</h3>
+                <button class="btn btn-back" onclick="nav('p-login')">ออก</button>
+            </div>
+
+            <div class="selection-card" onclick="chooseAct('career', 'อบรมทักษะอาชีพ')">
+                <div class="card-icon-box"><span class="material-icons-outlined">engineering</span></div>
+                <div>
+                    <strong style="font-size: 16px;">อบรมทักษะอาชีพ (Career Skills)</strong><br>
+                    <small style="color: var(--text-muted);">สถานะ: เปิดรับสมัคร</small>
+                </div>
+            </div>
+
+            <div class="selection-card" onclick="chooseAct('esport', 'E-Sport Tournament')">
+                <div class="card-icon-box"><span class="material-icons-outlined">sports_esports</span></div>
+                <div>
+                    <strong style="font-size: 16px;">E-Sport </strong><br>
+                    <small style="color: var(--text-muted);">สถานะ: เปิดรับสมัคร</small>
+                </div>
+            </div>
+
+            <div class="selection-card" onclick="chooseAct('volunteer', 'จิตอาสาพัฒนา')">
+                <div class="card-icon-box"><span class="material-icons-outlined">volunteer_activism</span></div>
+                <div>
+                    <strong style="font-size: 16px;">จิตอาสาพัฒนา (Volunteer)</strong><br>
+                    <small style="color: var(--text-muted);">สถานะ: เปิดรับสมัคร (ได้ชั่วโมง)</small>
+                </div>
+            </div>
+        </div>
+
+        <div id="p-register" class="page">
+             <div style="margin-bottom: 25px;">
+                <button class="btn btn-back" onclick="nav('p-select')" style="margin-bottom: 15px;">← ย้อนกลับ</button>
+                <h3 style="margin:0 0 10px; color: var(--corp-primary);">แบบฟอร์มลงทะเบียน</h3>
+                <div style="background: #e3f2fd; padding: 10px 15px; border-left: 4px solid var(--corp-accent); font-size: 14px;">
+                    กำลังลงทะเบียน: <strong><span id="selected-act-display">...</span></strong>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">ชื่อ-นามสกุล (Full Name)</label>
+                <input type="text" id="inp-name" class="form-input" placeholder="ชื่อจริง-นามสกุล">
+            </div>
+            <div class="form-group">
+                <label class="form-label">รหัสนักเรียน (Student ID)</label>
+                <input type="text" id="inp-id" class="form-input" placeholder="ID 13 หลัก">
+            </div>
+            <div class="form-group">
+                <label class="form-label">ชั้นเรียน (Class/Grade)</label>
+                <input type="text" id="inp-class" class="form-input" placeholder="เช่น 68ปทค.3">
+            </div>
+
+            <button class="btn btn-primary" onclick="saveRegistration()">
+                <span class="material-icons-outlined">save</span> ยืนยันข้อมูล (Submit)
+            </button>
+        </div>
+
+        <div id="p-admin" class="page">
+            <div class="admin-toolbar">
+                <h3 style="margin:0; color: var(--corp-primary); display:flex; align-items:center; gap:10px;">
+                    <span class="material-icons-outlined">analytics</span> จัดการข้อมูล
+                </h3>
+                <button class="btn btn-outline" style="width:auto; padding: 8px 15px; font-size:14px; color: var(--danger); border-color: var(--danger);" onclick="nav('p-login')">
+                    <span class="material-icons-outlined">logout</span> ออกจากระบบ
+                </button>
+            </div>
+
+            <div class="data-table-container">
+                <div class="table-header-title">📁 1.อบรมทักษะอาชีพ</div>
+                <table class="system-table" id="table-career">
+                    <thead><tr><th>ชื่อ-นามสกุล</th><th>รหัส/ชั้น</th><th>สถานะ</th><th style="text-align:center;">จัดการ</th></tr></thead>
+                    <tbody><tr><td colspan="4" style="text-align:center;">ไม่มีข้อมูล</td></tr></tbody>
+                </table>
+            </div>
+
+            <div class="data-table-container">
+                <div class="table-header-title">📁 2. E-Sport </div>
+                <table class="system-table" id="table-esport">
+                    <thead><tr><th>ชื่อ-นามสกุล</th><th>รหัส/ชั้น</th><th>สถานะ</th><th style="text-align:center;">จัดการ</th></tr></thead>
+                    <tbody><tr><td colspan="4" style="text-align:center;">ไม่มีข้อมูล</td></tr></tbody>
+                </table>
+            </div>
+
+            <div class="data-table-container">
+                <div class="table-header-title">📁 3. จิตอาสาพัฒนา</div>
+                <table class="system-table" id="table-volunteer">
+                    <thead><tr><th>ชื่อ-นามสกุล</th><th>รหัส/ชั้น</th><th>สถานะ</th><th style="text-align:center;">จัดการ</th></tr></thead>
+                    <tbody><tr><td colspan="4" style="text-align:center;">ไม่มีข้อมูล</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div id="system-toast">Notification Message</div>
+
+<script>
+    // --- System Logic ---
+    // เพิ่ม field status เข้าไปในข้อมูลจำลอง
+    let db = { career: [], esport: [], volunteer: [] };
+    let currentAct = "";
+
+    function nav(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+    }
+
+    function showToast(msg, isError = false) {
+        const toast = document.getElementById("system-toast");
+        toast.innerText = msg;
+        toast.style.backgroundColor = isError ? "#dc3545" : "#323232";
+        toast.className = "show";
+        setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+    }
+
+    // Admin Auth
+    function adminAuth() {
+        let pass = prompt("🔐 Security Check: กรุณากรอกรหัสผ่านผู้ดูแลระบบ (Demo: 1234)");
+        if(pass === "1234") {
+            renderAdminTables();
+            nav('p-admin');
+            showToast("เข้าสู่ระบบผู้ดูแลเรียบร้อย");
+        } else {
+            showToast("Access Denied: รหัสผ่านไม่ถูกต้อง", true);
+        }
+    }
+
+    // Selection
+    function chooseAct(key, name) {
+        currentAct = key;
+        document.getElementById('selected-act-display').innerText = name;
+        document.getElementById('inp-name').value = "";
+        document.getElementById('inp-id').value = "";
+        document.getElementById('inp-class').value = "";
+        nav('p-register');
+    }
+
+    // Save Data
+    function saveRegistration() {
+        const n = document.getElementById('inp-name').value.trim();
+        const i = document.getElementById('inp-id').value.trim();
+        const c = document.getElementById('inp-class').value.trim();
+
+        if(!n || !i || !c) {
+            showToast("Validation Error: กรุณากรอกข้อมูลให้ครบถ้วน", true);
+            return;
+        }
+
+        // เพิ่ม status: 'pending' เป็นค่าเริ่มต้น
+        db[currentAct].push({ name: n, id: i, cls: c, status: 'pending' });
+        showToast("System: ลงทะเบียนสำเร็จ (รอการอนุมัติ)");
+        nav('p-login');
+    }
+
+    // --- New: Admin Functions ---
+    
+    // ฟังก์ชันอนุมัติ
+    function approveUser(actKey, index) {
+        if(confirm("ยืนยันการอนุมัติรายชื่อนี้?")) {
+            db[actKey][index].status = 'approved';
+            showToast("อนุมัติเรียบร้อย");
+            renderAdminTables(); // รีเฟรชตาราง
+        }
+    }
+
+    // ฟังก์ชันลบ
+    function deleteUser(actKey, index) {
+        if(confirm("⚠ คำเตือน: คุณต้องการลบรายชื่อนี้อย่างถาวรใช่หรือไม่?")) {
+            db[actKey].splice(index, 1); // ลบข้อมูลออกจาก Array
+            showToast("ลบข้อมูลเรียบร้อย", true);
+            renderAdminTables(); // รีเฟรชตาราง
+        }
+    }
+
+    // Render Admin Tables
+    function renderAdminTables() {
+        ['career', 'esport', 'volunteer'].forEach(key => {
+            const tbody = document.querySelector(`#table-${key} tbody`);
+            const data = db[key];
+
+            if(data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding: 20px;">- ไม่พบข้อมูลผู้ลงทะเบียน -</td></tr>`;
+            } else {
+                let html = "";
+                data.forEach((row, index) => {
+                    // Logic สำหรับ Badge สถานะ
+                    let statusBadge = row.status === 'approved' 
+                        ? `<span class="badge badge-approved"><span class="material-icons-outlined" style="font-size:10px; vertical-align:middle;">check_circle</span> อนุมัติแล้ว</span>` 
+                        : `<span class="badge badge-pending">รออนุมัติ</span>`;
+
+                    // Logic สำหรับปุ่ม Approve (ถ้าอนุมัติแล้ว ให้ซ่อนปุ่ม หรือทำให้กดไม่ได้)
+                    let approveBtn = row.status === 'pending'
+                        ? `<button class="btn btn-sm btn-approve" onclick="approveUser('${key}', ${index})" title="อนุมัติ"><span class="material-icons-outlined" style="font-size:14px;">check</span></button>`
+                        : `<button class="btn btn-sm btn-disabled" disabled><span class="material-icons-outlined" style="font-size:14px;">check</span></button>`;
+
+                    html += `<tr>
+                        <td>
+                            <div style="font-weight:500;">${row.name}</div>
+                        </td>
+                        <td>
+                            <div style="font-size:12px; color:var(--text-muted);">${row.id}</div>
+                            <div style="font-size:12px;">${row.cls}</div>
+                        </td>
+                        <td>${statusBadge}</td>
+                        <td style="text-align:center;">
+                            <div style="display:flex; justify-content:center;">
+                                ${approveBtn}
+                                <button class="btn btn-sm btn-delete" onclick="deleteUser('${key}', ${index})" title="ลบรายชื่อ">
+                                    <span class="material-icons-outlined" style="font-size:14px;">delete</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>`;
+                });
+                tbody.innerHTML = html;
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
